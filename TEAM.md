@@ -2,14 +2,14 @@
 
 Chỉ điền file này nếu **làm nhóm (2–3 người)**. Làm cá nhân thì không cần điền.
 
-Tên nhóm:
-Lớp (L3A / L3B):
+Tên nhóm: Không
+Lớp (L3A / L3B): L3A
 
 ## Thành viên
 
 | STT | Họ tên | MSSV | Vai trò | Phần việc chính |
 | --- | --- | --- | --- | --- |
-| 1 | | | Trưởng nhóm | |
+| 1 |Hà Minh Thắng |2A202603676 | Trưởng nhóm |All |
 | 2 | | | Thành viên | |
 | 3 | | | Thành viên | |
 

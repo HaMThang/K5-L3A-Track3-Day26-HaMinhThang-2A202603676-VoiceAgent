@@ -2,6 +2,12 @@
 
 Track 3A / 3B · Voice model & agent
 
+**Domain đã chọn:** Trợ lý tra cứu thông tin đào tạo và thủ tục cho sinh viên, tân sinh viên Trường Đại học Sư phạm Kỹ thuật Hưng Yên (UTEHY). Agent hỗ trợ các nội dung có trong [knowledge/faq.md](knowledge/faq.md), bao gồm lịch học, đăng ký học phần, giấy tờ nhập học và hỗ trợ học phí. Cơ sở kiến thức hiện có 15 mục; một số mục chỉ có liên kết hoặc chưa có câu trả lời cụ thể.
+
+**Người thực hiện:** Hà Minh Thắng · 2A202603676 · L3A. Xem [kiến trúc và cấu hình](ARCHITECTURE.md), [kết quả đánh giá](docs/EVALUATION.md) và [báo cáo nộp bài, khai báo sử dụng AI](report/README.md).
+
+**Khai báo sử dụng AI:** OpenAI Codex hỗ trợ đối chiếu log, cấu hình và mã nguồn để cập nhật tài liệu kiến trúc, đánh giá và README. Kết quả chưa có bằng chứng được ghi rõ là chưa kiểm tra; người nộp cần bổ sung vào báo cáo nếu đã dùng thêm công cụ AI khác.
+
 | | |
 | --- | --- |
 | Hình thức | **Cá nhân** hoặc **nhóm 2–3 người** |
@@ -59,13 +65,13 @@ sequenceDiagram
     participant K as 📚 Knowledge base
     participant T as TTS
 
-    U->>V: "Thư viện mở cửa mấy giờ?"
-    Note over V: chờ im lặng VAD_STOP_SECS (0.2s)
+    U->>V: "Xem lịch học ở đâu?"
+    Note over V: chờ im lặng VAD_STOP_SECS (0.6s)
     V->>S: đoạn âm thanh
-    S->>L: "thư viện mở cửa mấy giờ"
-    L->>K: search_knowledge("giờ mở cửa thư viện")
-    K-->>L: found=true · "8h–21h các ngày trong tuần"
-    L->>T: "Thư viện mở từ 8 giờ sáng đến 9 giờ tối."
+    S->>L: "Xem lịch học ở đâu?"
+    L->>K: search_knowledge("lịch học sinh viên")
+    K-->>L: found=true · liên kết tra cứu lịch học
+    L->>T: "Bạn có thể xem lịch học trên cổng đào tạo UTEHY."
     T-->>U: 🔊 phát giọng nói
     Note over U,T: Câu ngoài tài liệu → found=false → "Xin lỗi, mình chưa có thông tin này."
 ```
@@ -101,7 +107,7 @@ Copy-Item .env.example .env
 
 Nếu PowerShell chặn `Activate.ps1`, chạy `Set-ExecutionPolicy -Scope Process RemoteSigned` rồi kích hoạt lại.
 
-Mở `.env`, thay `OPENAI_API_KEY=sk-replace_me` bằng key thật. Các giá trị khác giữ mặc định.
+Mở `.env`, thay `OPENAI_API_KEY=sk-replace_me` bằng key thật. Để tái hiện cấu hình đã chọn, đặt `VAD_STOP_SECS=0.6` và xem các tham số còn lại trong [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Kiểm tra:
 
@@ -117,7 +123,7 @@ voice-agent run
 ```
 
 Mở <http://localhost:7860/client>, bấm **Connect**, cho phép micro và nói thử:
-*"Voice agent là gì?"*, *"Làm sao để giảm độ trễ?"*, *"Giá vàng hôm nay bao nhiêu?"*.
+*"Xem lịch học ở đâu?"*, *"Nhập học cần giấy tờ gì?"*, *"Giá vàng hôm nay bao nhiêu?"*.
 
 Transcript mỗi phiên được ghi tại `logs/transcript-<session>.jsonl`. Log terminal in
 `TTFB` của STT/LLM/TTS — dùng để điền bảng latency.
@@ -125,7 +131,7 @@ Transcript mỗi phiên được ghi tại `logs/transcript-<session>.jsonl`. Lo
 Lệnh offline hữu ích (không cần mic, không gọi API):
 
 ```bash
-voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
+voice-agent ask "xem lịch học ở đâu" # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
 ```
 
@@ -155,11 +161,11 @@ src/voice_agent/
 ├── bot.py         # pipeline Pipecat + transcript
 ├── evaluation.py  # đánh giá retrieval offline
 └── cli.py         # voice-agent check | ask | eval | run | submission-check
-knowledge/faq.md   # tài liệu — bạn thay bằng domain của mình
+knowledge/faq.md   # tài liệu tra cứu UTEHY
 eval/questions.json
-ARCHITECTURE.md    # bạn hoàn thiện
-docs/EVALUATION.md # bạn hoàn thiện
-report/README.md   # bạn điền: link video demo, khai báo dùng AI
+ARCHITECTURE.md    # kiến trúc, cấu hình và tuning
+docs/EVALUATION.md # kết quả và giới hạn đánh giá
+report/README.md   # link video demo, khai báo dùng AI
 TEAM.md            # bạn điền nếu làm nhóm
 CHECKPOINTS.md     # lộ trình CP1–CP5
 SUBMISSION.md      # cách đặt tên và nộp bài
